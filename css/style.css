@@ -2535,7 +2535,8 @@ body.is-lightbox {
   }
 
   .js .reveal,
-  .js .corner {
+  .js .corner,
+  .js .edge {
     opacity: 1;
     transform: none;
   }
@@ -2551,30 +2552,63 @@ body.is-lightbox {
   margin-top: 0;
 }
 
-/* the page sprays (emboss-side.svg) grow in from the side of the screen only:
-   whole flowers, set a little inside the section, flipped left/right but never
-   upside down, so two sections never meet in a cut or mirrored pair */
-.page--paper > .corner {
-  width: clamp(80px, 18vw, 250px);
-  -webkit-mask-image: none;
-  mask-image: none;
+/* pearl sprays beside the content (emboss-side.svg): each sits at its place in
+   the text (a zero-height .edge-anchor) and grows in from the edge of the screen,
+   about half of it showing, behind the text. They move with the content, so
+   Safari's bars showing or hiding never shifts them. */
+.edge-anchor {
+  height: 0;
 }
-.page--paper > .corner--tl, .page--paper > .corner--tr { top: clamp(0.75rem, 3vw, 2.5rem); }
-.page--paper > .corner--bl, .page--paper > .corner--br { bottom: clamp(0.75rem, 3vw, 2.5rem); }
-.page--paper > .corner--tl, .page--paper > .corner--bl { scale: none; }
-.page--paper > .corner--tr, .page--paper > .corner--br { scale: -1 1; }
-
-/* phones and tablets: no side margin for the sprays, so the sections leave
-   room above and below for them; no flower covers text */
+.edge {
+  position: absolute;
+  z-index: -1;
+  width: clamp(110px, 26vw, 250px);
+  height: auto;
+  pointer-events: none;
+  opacity: 0.9;
+}
+/* the containing block (.page__inner or the ribbon) is centred on screen, so
+   (100% - 100vw) / 2 is the distance out to the screen edge */
+.edge--l { left: calc((100% - 100vw) / 2); translate: -42% -50%; }
+.edge--r { right: calc((100% - 100vw) / 2); translate: 42% -50%; scale: -1 1; }
+.js .edge { opacity: 0; transition: opacity 2.4s var(--ease-silk); }
+.js .edge.is-visible { opacity: 0.9; }
+/* side-by-side events on wide screens: their columns aren't centred, and the
+   page's sides already have the other sprays */
+@media (min-width: 900px) {
+  .event .edge-anchor { display: none; }
+}
+/* phones, where the text runs nearly edge to edge:
+   lifted = beside the lines above its anchor, lowered = hangs below it.
+   Wide screens keep them centred, so nothing reaches past a section's edge */
+@media (max-width: 600px) {
+  .edge--up.edge--l { translate: -42% -88%; }
+  .edge--up.edge--r { translate: 42% -88%; }
+  .edge--down.edge--l { translate: -42% 0; }
+  .edge--down.edge--r { translate: 42% 0; }
+}
+/* only where the screen has side room (next to full-width video and quote) */
 @media (max-width: 1023px) {
-  #intro, #story, #godparents, #day, #details {
-    padding-top: calc(clamp(80px, 18vw, 250px) * 1.2 + clamp(0.75rem, 3vw, 2.5rem) + 0.5rem);
-    padding-bottom: calc(clamp(80px, 18vw, 250px) * 1.2 + clamp(0.75rem, 3vw, 2.5rem) + 0.5rem);
-  }
+  .edge-anchor--wide { display: none; }
+}
+/* the smallest phones: a smaller spray, less of it showing */
+@media (max-width: 360px) {
+  .edge { width: 84px; }
+  .edge--l { translate: -50% -50%; }
+  .edge--r { translate: 50% -50%; }
+  .edge--up.edge--l { translate: -50% -88%; }
+  .edge--up.edge--r { translate: 50% -88%; }
+  .edge--down.edge--l { translate: -50% 0; }
+  .edge--down.edge--r { translate: 50% 0; }
 }
 
 /* the smallest phones (320px): bring the two names closer so Camila fits */
 @media (max-width: 360px) {
   .ask__people { gap: 0.6rem; }
   .ask__num { font-size: 0.95rem; letter-spacing: 0.03em; }
+}
+/* wide screens: the taller sprays sit a little low so they stay inside the section */
+@media (min-width: 1024px) {
+  .edge--up.edge--l { translate: -42% -40%; }
+  .edge--up.edge--r { translate: 42% -40%; }
 }

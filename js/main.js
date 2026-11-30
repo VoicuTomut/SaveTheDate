@@ -604,7 +604,7 @@
      Scroll reveals
      ------------------------------------------------------------------ */
   function initReveals() {
-    var targets = $$(".reveal, .corner");
+    var targets = $$(".reveal, .corner, .edge");
 
     $$(".reveal").forEach(function (el) {
       var siblings = $$(":scope > .reveal", el.parentElement);
