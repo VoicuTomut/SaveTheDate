@@ -2591,6 +2591,12 @@ body.is-lightbox {
 @media (max-width: 1023px) {
   .edge-anchor--wide { display: none; }
 }
+@media (min-width: 1024px) {
+  .edge-anchor--narrow { display: none; }
+}
+/* hung from the top of a section: starts just inside it and hangs down */
+.edge--hang.edge--l { translate: -42% -15%; }
+.edge--hang.edge--r { translate: 42% -15%; }
 /* the smallest phones: a smaller spray, less of it showing */
 @media (max-width: 360px) {
   .edge { width: 84px; }
