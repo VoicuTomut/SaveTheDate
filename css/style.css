@@ -2618,3 +2618,54 @@ body.is-lightbox {
   .edge--up.edge--l { translate: -42% -40%; }
   .edge--up.edge--r { translate: 42% -40%; }
 }
+
+/* --------------------------------------------------------------------------
+   Safari (desktop, iPhone, iPad — every iOS browser is WebKit)
+   WebKit cannot draw a playing video through a CSS mask cheaply: the masked
+   films froze on their poster or stayed blank, and the nested, parallax-moved
+   masks used so much memory that iOS reloaded the page ("a problem repeatedly
+   occurred"). Here the films are left unmasked and the same soft hand-off to
+   the velvet is painted on top of them instead.
+   -------------------------------------------------------------------------- */
+.is-webkit .hero,
+.is-webkit .hero__media,
+.is-webkit .closing__media,
+.is-webkit .closing__shade {
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+.is-webkit .hero__media {
+  will-change: auto;
+}
+
+.is-webkit .hero::after,
+.is-webkit .closing::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.is-webkit .hero::after {
+  bottom: 0;
+  height: 18vh;
+  height: 18svh;
+  background: var(--melt-bottom-paint);
+}
+
+.is-webkit .closing::after {
+  top: 0;
+  height: 26vh;
+  height: 26svh;
+  background: var(--melt-top-paint);
+}
+
+
+/* the hero takes focus (for screen readers) once the curtain has gone; no ring
+   around the whole film (the mask used to hide it) */
+.hero:focus {
+  outline: none;
+}

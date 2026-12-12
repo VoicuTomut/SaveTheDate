@@ -169,10 +169,34 @@
     video.src = portrait ? video.dataset.srcPortrait : video.dataset.srcLandscape;
   }
 
+  // Safari refuses autoplay in Low Power Mode (and sometimes after a swipe):
+  // such videos keep their poster and start on the guest's next tap
+  var blockedVideos = [];
+
+  function onScreen(v) {
+    var r = v.getBoundingClientRect();
+    return r.bottom > 0 && r.top < window.innerHeight;
+  }
+
+  function retryBlocked() {
+    var list = blockedVideos;
+    blockedVideos = [];
+    list.forEach(function (v) {
+      if (v.isConnected && v.paused && !v.ended && onScreen(v)) safePlay(v);
+    });
+  }
+
+  ["touchend", "click"].forEach(function (type) {
+    window.addEventListener(type, retryBlocked, { capture: true, passive: true });
+  });
+
   function safePlay(video) {
     if (!video || reducedMotion) return;
     var p = video.play();
-    if (p && p.catch) p.catch(function () { /* autoplay blocked: poster stays */ });
+    if (p && p.catch) p.catch(function () {
+      // autoplay blocked: the poster stays until the next tap
+      if (blockedVideos.indexOf(video) < 0) blockedVideos.push(video);
+    });
   }
 
   function initVideos() {
@@ -198,11 +222,13 @@
 
     // the closing film starts from its first frame only once it is truly on screen,
     // so its opening moments are never missed; it then rests on the sunrise
+    // (it only loads in full once it comes near, so phones never hold every film at once)
     $$("video[data-play-when-visible]").forEach(function (v) {
       pickSource(v);
       var started = false;
       new IntersectionObserver(function (entries) {
         var e = entries[0];
+        if (e.isIntersecting && v.preload !== "auto") v.preload = "auto";
         if (e.isIntersecting && e.intersectionRatio >= 0.6) {
           if (!started) { started = true; v.currentTime = 0; }
           if (!v.ended) safePlay(v);
@@ -423,8 +449,16 @@
       step = "opening";
       music.start();
       env.classList.add("is-opening");
-      hero.currentTime = 0;
-      hero.pause();                 // the film waits underneath
+      // start the film underneath within this tap, so Safari lets it play later
+      // even in Low Power Mode, then hold it on its first frame until the drop
+      var hp = reducedMotion ? null : hero.play();
+      if (hp && hp.then) {
+        hp.then(function () {
+          if (step === "opening" || step === "std") { hero.pause(); hero.currentTime = 0; }
+        }, function () {});
+      } else {
+        hero.pause();               // the film waits underneath
+      }
       film.playbackRate = 0.75;     // a slower, more graceful opening
       var p = reducedMotion ? null : film.play();
       var shown = false;
@@ -461,6 +495,10 @@
       if (lenis) { lenis.scrollTo(0, { immediate: true, force: true }); lenis.start(); }
       else window.scrollTo(0, 0);
       setTimeout(function () {
+        // free the curtain film's memory before it leaves (iOS keeps it otherwise)
+        film.pause();
+        film.removeAttribute("src");
+        film.load();
         env.remove();
         $("#top").setAttribute("tabindex", "-1");
         $("#top").focus({ preventScroll: true });
