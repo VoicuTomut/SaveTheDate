@@ -449,16 +449,24 @@
       step = "opening";
       music.start();
       env.classList.add("is-opening");
-      // start the film underneath within this tap, so Safari lets it play later
-      // even in Low Power Mode, then hold it on its first frame until the drop
-      var hp = reducedMotion ? null : hero.play();
-      if (hp && hp.then) {
-        hp.then(function () {
-          if (step === "opening" || step === "std") { hero.pause(); hero.currentTime = 0; }
-        }, function () {});
-      } else {
-        hero.pause();               // the film waits underneath
-      }
+      // Safari (above all in Low Power Mode) lets a video play on its own later
+      // only if it was first started from a tap — and a scroll is not a tap.
+      // So every film on the page is started inside this tap, then held on its
+      // first frame until it comes on screen (the hero: until the drop).
+      $$("video").forEach(function (v) {
+        if (v === film) return;
+        // (a later load() would reset it, so the lazy story film starts loading now)
+        if (v.preload === "none") v.preload = "auto";
+        var vp = reducedMotion ? null : v.play();
+        if (vp && vp.then) {
+          vp.then(function () {
+            var hold = v === hero ? (step === "opening" || step === "std") : !onScreen(v);
+            if (hold) { v.pause(); v.currentTime = 0; }
+          }, function () {});
+        } else {
+          v.pause();                // the film waits underneath
+        }
+      });
       film.playbackRate = 0.75;     // a slower, more graceful opening
       var p = reducedMotion ? null : film.play();
       var shown = false;
