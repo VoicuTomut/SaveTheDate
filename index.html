@@ -25,7 +25,16 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Imperial+Script&family=Jost:wght@300;400;500&display=swap&subset=latin-ext" rel="stylesheet">
 
-  <script>document.documentElement.classList.add("js")</script>
+  <script>
+    document.documentElement.classList.add("js");
+    // Safari and every iPhone/iPad browser (all WebKit): see "Safari" in css/style.css
+    (function (n) {
+      if (/iP(hone|ad|od)/.test(n.userAgent) || (n.platform === "MacIntel" && n.maxTouchPoints > 1) ||
+          (n.vendor === "Apple Computer, Inc." && !/Chrome|Chromium|Edg|OPR/.test(n.userAgent))) {
+        document.documentElement.classList.add("is-webkit");
+      }
+    })(navigator);
+  </script>
   <link rel="preload" as="image" href="assets/florals/emboss-side.svg">
   <link rel="stylesheet" href="css/colors.css">
   <link rel="stylesheet" href="css/style.css">
@@ -416,7 +425,7 @@
          ================================================================ -->
     <footer class="closing" id="closing">
       <div class="closing__media">
-        <video class="closing__video" data-play-when-visible muted playsinline preload="auto"
+        <video class="closing__video" data-play-when-visible muted playsinline preload="metadata"
                poster="assets/video/closing-poster.jpg"
                data-src-landscape="assets/video/closing.mp4"
                data-src-portrait="assets/video/closing-portrait.mp4"
